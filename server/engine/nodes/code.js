@@ -3,7 +3,7 @@ async function execute(node, inputs) {
   // In a real scenario, this would use a sandboxed environment like vm2.
   // For now, we'll just log the code.
   console.log(`Code: ${node.data.javascript}`);
-  return { result: 'Mock result from custom code' };
+  return { result: "Mock result from custom code" };
 }
 
-module.exports = { execute };
+export default { execute };

@@ -4,4 +4,4 @@ async function execute(node, inputs) {
   return { triggered: true };
 }
 
-module.exports = { execute };
+export default { execute };

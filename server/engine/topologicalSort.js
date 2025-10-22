@@ -35,10 +35,10 @@ function topologicalSort(nodes, edges) {
   }
 
   if (sortedOrder.length !== nodes.length) {
-    throw new Error('Cycle detected in the graph. Cannot execute.');
+    throw new Error("Cycle detected in the graph. Cannot execute.");
   }
 
   return sortedOrder;
 }
 
-module.exports = { topologicalSort };
+export { topologicalSort };

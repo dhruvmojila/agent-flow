@@ -1,7 +1,14 @@
-.layout {
+.layout-container {
   display: flex;
+  flex-direction: column;
   height: 100vh;
   width: 100vw;
+}
+
+.layout {
+  display: flex;
+  flex-grow: 1;
+  height: 100%;
 }
 
 .node-palette {
@@ -13,7 +20,7 @@
 
 .canvas-container {
   flex-grow: 1;
-  height: 100vh; /* Ensure canvas container takes full height */
+  height: 100%; /* Ensure canvas container takes full height */
 }
 
 .settings-panel {
