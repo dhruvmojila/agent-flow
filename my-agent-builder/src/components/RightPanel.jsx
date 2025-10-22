@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 import useStore from '../store/useStore';
 import { nodeRegistry } from '../nodes/nodeRegistry';
 import ExecutionPanel from './ExecutionPanel';
+import CredentialManager from './CredentialManager';
+import CredentialSelector from './CredentialSelector';
 import '../styles/RightPanel.css';
 import '../styles/ExecutionPanel.css';
 
@@ -71,6 +73,9 @@ const NodeSettings = () => {
               ))}
             </select>
           )}
+          {setting.type === 'credential_select' && (
+            <CredentialSelector setting={setting} />
+          )}
         </div>
       ))}
     </>
@@ -97,10 +102,17 @@ function RightPanel() {
         >
           Executions
         </button>
+        <button 
+          className={activeTab === 'credentials' ? 'active' : ''} 
+          onClick={() => setActiveTab('credentials')}
+        >
+          Credentials
+        </button>
       </div>
       <div className="panel-content">
         {activeTab === 'settings' && <NodeSettings />}
         {activeTab === 'executions' && <ExecutionPanel />}
+        {activeTab === 'credentials' && <CredentialManager />}
       </div>
     </aside>
   );

@@ -54,6 +54,22 @@ function initDb() {
       console.log("Execution logs table is ready.");
     }
   });
+
+  const createCredentialsTable = `
+    CREATE TABLE IF NOT EXISTS credentials (
+      id TEXT PRIMARY KEY,
+      name TEXT NOT NULL,
+      type TEXT NOT NULL,
+      encrypted_data TEXT NOT NULL
+    );
+  `;
+  db.run(createCredentialsTable, (err) => {
+    if (err) {
+      console.error("Error creating credentials table:", err.message);
+    } else {
+      console.log("Credentials table is ready.");
+    }
+  });
 }
 
 export default db;
