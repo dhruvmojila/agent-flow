@@ -1,0 +1,24 @@
+.layout {
+  display: flex;
+  height: 100vh;
+  width: 100vw;
+}
+
+.node-palette {
+  width: 15%;
+  border-right: 1px solid #ddd;
+  padding: 10px;
+  background-color: #f7f7f7;
+}
+
+.canvas-container {
+  flex-grow: 1;
+  height: 100vh; /* Ensure canvas container takes full height */
+}
+
+.settings-panel {
+  width: 20%;
+  border-left: 1px solid #ddd;
+  padding: 10px;
+  background-color: #f7f7f7;
+}

@@ -1,0 +1,16 @@
+.dndnode {
+  padding: 10px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  margin-bottom: 10px;
+  cursor: grab;
+  background-color: white;
+}
+
+.dndnode.input {
+  border-color: #0041d0;
+}
+
+.dndnode.output {
+  border-color: #ff0072;
+}

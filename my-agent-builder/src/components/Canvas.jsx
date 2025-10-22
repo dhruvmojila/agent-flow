@@ -1,0 +1,108 @@
+import { useCallback, useMemo } from "react";
+import { ReactFlow, Controls, Background, MiniMap } from "@xyflow/react";
+import useStore from "../store/useStore";
+import { nodeRegistry } from "../nodes/nodeRegistry";
+import "@xyflow/react/dist/style.css";
+
+let id = 0;
+const getId = () => `dndnode_${id++}`;
+
+function Canvas() {
+  const {
+    nodes,
+    edges,
+    onNodesChange,
+    onEdgesChange,
+    onConnect, // Use onConnect directly
+    addNode,
+    setSelectedNode,
+  } = useStore();
+
+  const nodeTypes = useMemo(() => {
+    return Object.values(nodeRegistry).reduce((acc, node) => {
+      acc[node.type] = node.component;
+      return acc;
+    }, {});
+  }, []);
+
+  const onDragOver = useCallback((event) => {
+    event.preventDefault();
+    event.dataTransfer.dropEffect = "move";
+  }, []);
+
+  const onDrop = useCallback(
+    (event) => {
+      event.preventDefault();
+
+      const type = event.dataTransfer.getData("application/reactflow");
+
+      if (typeof type === "undefined" || !type) {
+        return;
+      }
+
+      const position = {
+        x: event.clientX - event.target.getBoundingClientRect().left,
+        y: event.clientY - event.target.getBoundingClientRect().top,
+      };
+
+      const contract = nodeRegistry[type];
+      const newNode = {
+        id: getId(),
+        type,
+        position,
+        data: contract.defaultData,
+      };
+
+      addNode(newNode);
+    },
+    [addNode]
+  );
+
+  const onNodeClick = useCallback(
+    (event, node) => {
+      setSelectedNode(node);
+    },
+    [setSelectedNode]
+  );
+
+  const onPaneClick = useCallback(() => {
+    setSelectedNode(null);
+  }, [setSelectedNode]);
+
+  return (
+    <div
+      style={{ height: "100%", width: "100%" }}
+      onDragOver={onDragOver}
+      onDrop={onDrop}
+    >
+      <ReactFlow
+        nodes={nodes}
+        edges={edges}
+        nodeTypes={nodeTypes}
+        onNodesChange={onNodesChange}
+        onEdgesChange={onEdgesChange}
+        onConnect={onConnect}
+        onNodeClick={onNodeClick}
+        onPaneClick={onPaneClick}
+        snapToGrid
+        snapGrid={[15, 15]}
+        defaultEdgeOptions={{
+          type: "smoothstep",
+          style: { stroke: "#555" },
+          animated: true,
+        }}
+        connectionMode="loose"
+        deleteKeyCode={["Backspace", "Delete"]}
+        multiSelectionKeyCode={["Control", "Meta"]}
+        selectionKeyCode={["Shift"]}
+        fitView
+      >
+        <Background />
+        <Controls />
+        <MiniMap />
+      </ReactFlow>
+    </div>
+  );
+}
+
+export default Canvas;
