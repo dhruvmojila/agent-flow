@@ -13,10 +13,13 @@ function Canvas() {
     edges,
     onNodesChange,
     onEdgesChange,
-    onConnect, // Use onConnect directly
+    onConnect,
     addNode,
     setSelectedNode,
+    viewMode,
   } = useStore();
+
+  const isViewMode = viewMode === 'view';
 
   const nodeTypes = useMemo(() => {
     return Object.values(nodeRegistry).reduce((acc, node) => {
@@ -26,19 +29,18 @@ function Canvas() {
   }, []);
 
   const onDragOver = useCallback((event) => {
+    if (isViewMode) return;
     event.preventDefault();
     event.dataTransfer.dropEffect = "move";
-  }, []);
+  }, [isViewMode]);
 
   const onDrop = useCallback(
     (event) => {
+      if (isViewMode) return;
       event.preventDefault();
 
       const type = event.dataTransfer.getData("application/reactflow");
-
-      if (typeof type === "undefined" || !type) {
-        return;
-      }
+      if (typeof type === "undefined" || !type) return;
 
       const position = {
         x: event.clientX - event.target.getBoundingClientRect().left,
@@ -55,7 +57,7 @@ function Canvas() {
 
       addNode(newNode);
     },
-    [addNode]
+    [addNode, isViewMode]
   );
 
   const onNodeClick = useCallback(
@@ -92,10 +94,14 @@ function Canvas() {
           animated: true,
         }}
         connectionMode="loose"
-        deleteKeyCode={["Backspace", "Delete"]}
-        multiSelectionKeyCode={["Control", "Meta"]}
-        selectionKeyCode={["Shift"]}
         fitView
+        // Read-only props for view mode
+        nodesDraggable={!isViewMode}
+        nodesConnectable={!isViewMode}
+        edgesFocusable={!isViewMode}
+        deleteKeyCode={isViewMode ? null : ["Backspace", "Delete"]}
+        multiSelectionKeyCode={isViewMode ? null : ["Control", "Meta"]}
+        selectionKeyCode={isViewMode ? null : ["Shift"]}
       >
         <Background />
         <Controls />

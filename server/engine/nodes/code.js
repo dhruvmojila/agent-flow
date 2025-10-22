@@ -6,4 +6,4 @@ async function execute(node, inputs) {
   return { result: "Mock result from custom code" };
 }
 
-export default { execute };
+export { execute };

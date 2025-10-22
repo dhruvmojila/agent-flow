@@ -4,4 +4,4 @@ async function execute(node, inputs) {
   return { value: node.data.label };
 }
 
-export default { execute };
+export { execute };

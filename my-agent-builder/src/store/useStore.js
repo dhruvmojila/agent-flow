@@ -9,69 +9,44 @@ const useStore = create((set, get) => ({
   workflowId: null,
   workflowName: 'Untitled Workflow',
   selectedNode: null,
-  executionState: {}, // { [nodeId]: { status: 'RUNNING' | 'SUCCESS' | 'FAILED', error?: string } }
+  executionState: {},
+  // Execution history state
+  viewMode: 'edit', // 'edit' or 'view'
+  executions: [],
+  selectedExecution: null,
+  originalGraph: null, // To store the graph when entering view mode
 
   onNodesChange: (changes) => {
-    set({
-      nodes: applyNodeChanges(changes, get().nodes),
-    });
+    if (get().viewMode === 'view') return; // Disallow changes in view mode
+    set({ nodes: applyNodeChanges(changes, get().nodes) });
   },
 
   onEdgesChange: (changes) => {
-    set({
-      edges: applyEdgeChanges(changes, get().edges),
-    });
+    if (get().viewMode === 'view') return;
+    set({ edges: applyEdgeChanges(changes, get().edges) });
   },
 
   onConnect: (params) => {
-    const sourceNode = get().nodes.find((node) => node.id === params.source);
-    const targetNode = get().nodes.find((node) => node.id === params.target);
-
-    if (params.source === params.target) return;
-
+    if (get().viewMode === 'view') return;
     const existingEdge = get().edges.find(
-      (edge) =>
-        edge.target === params.target &&
-        edge.targetHandle === params.targetHandle
+      (edge) => edge.target === params.target && edge.targetHandle === params.targetHandle
     );
     if (existingEdge) return;
-
-    set({
-      edges: addEdge(params, get().edges),
-    });
+    set({ edges: addEdge(params, get().edges) });
   },
 
   addNode: (node) => {
-    set({
-      nodes: [...get().nodes, node],
-    });
+    if (get().viewMode === 'view') return;
+    set({ nodes: [...get().nodes, node] });
   },
 
   updateNodeData: (nodeId, data) => {
-    set((state) => {
-      const newNodes = state.nodes.map((node) => {
-        if (node.id === nodeId) {
-          return { ...node, data: { ...node.data, ...data } };
-        }
-        return node;
-      });
-
-      const newSelectedNode =
-        state.selectedNode && state.selectedNode.id === nodeId
-          ? newNodes.find((n) => n.id === nodeId)
-          : state.selectedNode;
-
-      return {
-        nodes: newNodes,
-        selectedNode: newSelectedNode,
-      };
-    });
-  },
-
-  deleteNode: (nodeId) => {
-    set({
-      nodes: get().nodes.filter((node) => node.id !== nodeId),
-    });
+    if (get().viewMode === 'view') return;
+    set((state) => ({
+      nodes: state.nodes.map((node) =>
+        node.id === nodeId ? { ...node, data: { ...node.data, ...data } } : node
+      ),
+    }));
   },
 
   setSelectedNode: (node) => {
@@ -80,28 +55,23 @@ const useStore = create((set, get) => ({
 
   updateNodeStatus: (nodeId, status, error = null) => {
     set((state) => ({
-      executionState: {
-        ...state.executionState,
-        [nodeId]: { status, error },
-      },
+      executionState: { ...state.executionState, [nodeId]: { status, error } },
     }));
   },
 
-  clearExecutionState: () => {
-    set({ executionState: {} });
-  },
+  clearExecutionState: () => set({ executionState: {} }),
 
-  // New actions for persistence and execution
-  setWorkflowName: (name) => {
-    set({ workflowName: name });
-  },
+  setWorkflowName: (name) => set({ workflowName: name }),
 
   newWorkflow: () => {
+    get().exitExecutionView(); // Ensure we are in edit mode
     set({ 
       nodes: [], 
       edges: [], 
       workflowId: null, 
-      workflowName: 'Untitled Workflow' 
+      workflowName: 'Untitled Workflow',
+      executions: [],
+      selectedExecution: null,
     });
   },
 
@@ -112,10 +82,15 @@ const useStore = create((set, get) => ({
       workflowId: graph.id,
       workflowName: graph.name,
     });
+    get().fetchExecutions();
   },
 
   saveWorkflow: async () => {
     const { nodes, edges, workflowId, workflowName } = get();
+    if (get().viewMode === 'view') {
+        alert("Cannot save while in view mode.");
+        return;
+    }
     const content = { nodes, edges };
     const method = workflowId ? 'PUT' : 'POST';
     const url = workflowId ? `${API_URL}/api/workflows/${workflowId}` : `${API_URL}/api/workflows`;
@@ -126,7 +101,7 @@ const useStore = create((set, get) => ({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ name: workflowName, content }),
       });
-      if (!response.ok) throw new Error('Failed to save workflow');
+      if (!response.ok) throw new Error('Failed to save');
       const savedWorkflow = await response.json();
       if (!workflowId) {
         set({ workflowId: savedWorkflow.id });
@@ -139,9 +114,10 @@ const useStore = create((set, get) => ({
   },
 
   loadWorkflow: async (id) => {
+    get().exitExecutionView();
     try {
       const response = await fetch(`${API_URL}/api/workflows/${id}`);
-      if (!response.ok) throw new Error('Failed to load workflow');
+      if (!response.ok) throw new Error('Failed to load');
       const graph = await response.json();
       get().setGraph(graph);
     } catch (error) {
@@ -151,44 +127,99 @@ const useStore = create((set, get) => ({
   },
 
   runWorkflow: async () => {
-    const { nodes, edges, updateNodeStatus, clearExecutionState } = get();
+    const { nodes, edges, workflowId, updateNodeStatus, clearExecutionState, fetchExecutions } = get();
+    if (!workflowId) {
+        alert("Please save the workflow before running it.");
+        return;
+    }
     clearExecutionState();
 
     try {
       const res = await fetch(`${API_URL}/api/execute`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ nodes, edges }),
+        body: JSON.stringify({ workflowId, nodes, edges }),
       });
-
-      if (res.status !== 202) {
-        throw new Error('Failed to start workflow execution.');
-      }
-
+      if (res.status !== 202) throw new Error('Failed to start execution');
       const { executionId } = await res.json();
 
       const ws = new WebSocket(`ws://localhost:3001/subscribe/${executionId}`);
-
-      ws.onopen = () => {
-        console.log('WebSocket connection established for execution');
-      };
-
+      ws.onopen = () => console.log('WebSocket connected');
       ws.onmessage = (event) => {
         const message = JSON.parse(event.data);
         updateNodeStatus(message.nodeId, message.status, message.error);
       };
-
       ws.onclose = () => {
-        console.log('WebSocket connection closed.');
+        console.log('WebSocket disconnected');
+        fetchExecutions(); // Refresh executions list after run
       };
-
-      ws.onerror = (error) => {
-        console.error('WebSocket error:', error);
-      };
+      ws.onerror = (error) => console.error('WebSocket error:', error);
 
     } catch (error) {
       console.error(error);
       alert('Error running workflow.');
+    }
+  },
+
+  // Execution history actions
+  fetchExecutions: async () => {
+    const { workflowId } = get();
+    if (!workflowId) return;
+    try {
+      const response = await fetch(`${API_URL}/api/workflows/${workflowId}/executions`);
+      if (!response.ok) throw new Error('Failed to fetch executions');
+      const executions = await response.json();
+      set({ executions });
+    } catch (error) {
+      console.error(error);
+    }
+  },
+
+  selectExecution: async (executionId) => {
+    const { nodes, edges, workflowId, workflowName } = get();
+    // Save current graph if we are in edit mode
+    if (get().viewMode === 'edit') {
+      set({ originalGraph: { nodes, edges, workflowId, workflowName } });
+    }
+
+    try {
+      const response = await fetch(`${API_URL}/api/executions/${executionId}`);
+      if (!response.ok) throw new Error('Failed to fetch execution details');
+      const executionDetails = await response.json();
+      
+      // Find the original workflow content for this execution
+      const workflowResponse = await fetch(`${API_URL}/api/workflows/${executionDetails.workflow_id}`);
+      if (!workflowResponse.ok) throw new Error('Failed to fetch original workflow');
+      const originalWorkflow = await workflowResponse.json();
+
+      set({
+        viewMode: 'view',
+        selectedExecution: executionDetails,
+        nodes: originalWorkflow.content.nodes,
+        edges: originalWorkflow.content.edges,
+        selectedNode: null,
+      });
+    } catch (error) {
+      console.error(error);
+      alert('Error loading execution details.');
+    }
+  },
+
+  exitExecutionView: () => {
+    const { originalGraph } = get();
+    if (originalGraph) {
+      set({
+        viewMode: 'edit',
+        selectedExecution: null,
+        nodes: originalGraph.nodes,
+        edges: originalGraph.edges,
+        workflowId: originalGraph.workflowId,
+        workflowName: originalGraph.workflowName,
+        originalGraph: null,
+        selectedNode: null,
+      });
+    } else {
+        set({ viewMode: 'edit', selectedExecution: null, selectedNode: null });
     }
   },
 }));

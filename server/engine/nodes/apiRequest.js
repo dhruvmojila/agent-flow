@@ -6,4 +6,4 @@ async function execute(node, inputs) {
   return { data: { message: "Mock API response" }, status: 200 };
 }
 
-export default { execute };
+export { execute };

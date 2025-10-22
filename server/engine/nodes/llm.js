@@ -7,4 +7,4 @@ async function execute(node, inputs) {
   return { response: `Mock LLM response for prompt: ${node.data.prompt}` };
 }
 
-export default { execute };
+export { execute };

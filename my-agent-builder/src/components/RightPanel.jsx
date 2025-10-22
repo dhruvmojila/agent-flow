@@ -1,24 +1,19 @@
-import React from 'react';
+import React, { useState } from 'react';
 import useStore from '../store/useStore';
 import { nodeRegistry } from '../nodes/nodeRegistry';
-import '../styles/SettingsPanel.css';
+import ExecutionPanel from './ExecutionPanel';
+import '../styles/RightPanel.css';
+import '../styles/ExecutionPanel.css';
 
-function SettingsPanel() {
+const NodeSettings = () => {
   const { selectedNode, updateNodeData } = useStore();
 
   if (!selectedNode) {
-    return (
-      <aside className="settings-panel">
-        <h3>Settings</h3>
-        <p>Select a node to see its settings.</p>
-      </aside>
-    );
+    return <p>Select a node to see its settings.</p>;
   }
 
   const contract = nodeRegistry[selectedNode.type];
-  if (!contract) {
-    return null; // Or show an error
-  }
+  if (!contract) return null;
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
@@ -28,10 +23,10 @@ function SettingsPanel() {
   const handleNumberChange = (e) => {
     const { name, value } = e.target;
     updateNodeData(selectedNode.id, { [name]: parseFloat(value) });
-  }
+  };
 
   return (
-    <aside className="settings-panel">
+    <>
       <h3>{contract.name} Settings</h3>
       <p>{contract.description}</p>
       <hr />
@@ -78,8 +73,37 @@ function SettingsPanel() {
           )}
         </div>
       ))}
+    </>
+  );
+};
+
+function RightPanel() {
+  const [activeTab, setActiveTab] = useState('settings');
+  const { workflowId } = useStore();
+
+  return (
+    <aside className="right-panel">
+      <div className="tabs">
+        <button 
+          className={activeTab === 'settings' ? 'active' : ''} 
+          onClick={() => setActiveTab('settings')}
+        >
+          Settings
+        </button>
+        <button 
+          className={activeTab === 'executions' ? 'active' : ''} 
+          onClick={() => setActiveTab('executions')}
+          disabled={!workflowId}
+        >
+          Executions
+        </button>
+      </div>
+      <div className="panel-content">
+        {activeTab === 'settings' && <NodeSettings />}
+        {activeTab === 'executions' && <ExecutionPanel />}
+      </div>
     </aside>
   );
 }
 
-export default SettingsPanel;
+export default RightPanel;

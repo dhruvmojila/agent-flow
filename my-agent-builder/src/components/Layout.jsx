@@ -1,6 +1,6 @@
 import React from 'react';
 import NodePalette from './NodePalette';
-import SettingsPanel from './SettingsPanel';
+import RightPanel from './RightPanel';
 import Canvas from './Canvas';
 import Toolbar from './Toolbar';
 import '../styles/Layout.css';
@@ -15,7 +15,7 @@ function Layout() {
         <div className="canvas-container">
           <Canvas />
         </div>
-        <SettingsPanel />
+        <RightPanel />
       </div>
     </div>
   );

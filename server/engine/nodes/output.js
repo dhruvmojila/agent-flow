@@ -6,4 +6,4 @@ async function execute(node, inputs) {
   return inputs;
 }
 
-export default { execute };
+export { execute };
