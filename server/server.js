@@ -215,6 +215,43 @@ app.get("/api/executions/:executionId", (req, res) => {
   );
 });
 
+// Credentials API
+app.get("/api/credentials", (req, res) => {
+  db.all("SELECT id, name, type FROM credentials", [], (err, rows) => {
+    if (err) return res.status(500).json({ error: err.message });
+    res.json(rows);
+  });
+});
+
+app.post("/api/credentials", (req, res) => {
+  const { name, type, data } = req.body;
+  if (!name || !type || !data) {
+    return res.status(400).json({ error: "Missing required fields: name, type, data" });
+  }
+  const newId = uuidv4();
+  const encryptedData = encrypt(data);
+
+  db.run(
+    "INSERT INTO credentials (id, name, type, encrypted_data) VALUES (?, ?, ?, ?)",
+    [newId, name, type, encryptedData],
+    function (err) {
+      if (err) return res.status(500).json({ error: err.message });
+      res.status(201).json({ id: newId, name, type });
+    }
+  );
+});
+
+app.delete("/api/credentials/:id", (req, res) => {
+  const { id } = req.params;
+  db.run("DELETE FROM credentials WHERE id = ?", [id], function (err) {
+    if (err) return res.status(500).json({ error: err.message });
+    if (this.changes === 0) {
+      return res.status(404).json({ error: "Credential not found" });
+    }
+    res.status(204).send();
+  });
+});
+
 // Workflow Execution API
 app.post("/api/execute", (req, res) => {
   const { workflowId, nodes, edges } = req.body;
