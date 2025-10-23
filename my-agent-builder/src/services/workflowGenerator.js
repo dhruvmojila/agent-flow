@@ -27,6 +27,7 @@ When connecting nodes:
 - Workflows must start with a triggerNode
 - Each node can have multiple inputs and outputs based on its type
 - No preambles or explanations, just return the JSON.
+- No markdown formatting, just the raw JSON.
 
 Expected output format:
 {
