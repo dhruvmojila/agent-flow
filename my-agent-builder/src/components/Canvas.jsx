@@ -17,9 +17,17 @@ function Canvas() {
     addNode,
     setSelectedNode,
     viewMode,
+    setReactFlowInstance,
   } = useStore();
 
-  const isViewMode = viewMode === 'view';
+  const isViewMode = viewMode === "view";
+
+  const onInit = useCallback(
+    (reactFlowInstance) => {
+      setReactFlowInstance(reactFlowInstance);
+    },
+    [setReactFlowInstance]
+  );
 
   const nodeTypes = useMemo(() => {
     return Object.values(nodeRegistry).reduce((acc, node) => {
@@ -28,11 +36,14 @@ function Canvas() {
     }, {});
   }, []);
 
-  const onDragOver = useCallback((event) => {
-    if (isViewMode) return;
-    event.preventDefault();
-    event.dataTransfer.dropEffect = "move";
-  }, [isViewMode]);
+  const onDragOver = useCallback(
+    (event) => {
+      if (isViewMode) return;
+      event.preventDefault();
+      event.dataTransfer.dropEffect = "move";
+    },
+    [isViewMode]
+  );
 
   const onDrop = useCallback(
     (event) => {
@@ -86,6 +97,7 @@ function Canvas() {
         onConnect={onConnect}
         onNodeClick={onNodeClick}
         onPaneClick={onPaneClick}
+        onInit={onInit}
         snapToGrid
         snapGrid={[15, 15]}
         defaultEdgeOptions={{
