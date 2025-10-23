@@ -10,12 +10,18 @@ import { topologicalSort } from "./engine/topologicalSort.js";
 import ExecutionContext from "./engine/execution-context.js";
 import db from "./database.js";
 import { encrypt, decrypt } from './crypto.js';
+import nodeRegistry from './nodeRegistry.js';
+import workflowGeneratorRouter from './routes/workflowGenerator.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const app = express();
 const port = 3001;
+
+app.use(express.json());
+app.use(cors());
+app.use('/api', workflowGeneratorRouter);
 
 const server = http.createServer(app);
 const wss = new WebSocketServer({ server });
@@ -134,6 +140,10 @@ async function runWorkflow(executionId, workflowId, nodes, edges) {
 
 app.use(cors());
 app.use(express.json());
+
+app.get("/api/nodes", (req, res) => {
+  res.json(nodeRegistry);
+});
 
 // Workflow Persistence API
 app.get("/api/workflows", (req, res) => {

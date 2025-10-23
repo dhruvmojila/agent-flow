@@ -156,3 +156,39 @@ On failure: { nodeId, status: 'FAILED', error:... }. The execution will then hal
 The frontend's Zustand store will listen for these messages and update the executionState object. This will trigger re-renders of the corresponding nodes on the canvas, allowing their styles to be updated to reflect their status (e.g., with a green or red border).
 
 Phase 4 is compelte.
+
+Phase 5: Persistence, Debugging, and Security
+This phase makes the application durable and trustworthy by adding features to save work, inspect past runs, and handle sensitive data securely.
+
+Workflow Persistence (Save/Load)
+To allow users to save their created agents, a persistence layer will be implemented. This involves serializing the React Flow state to JSON and storing it in a database.
+
+Backend: A simple database schema will be created (using SQLite for simplicity or PostgreSQL for production) with a workflows table containing columns for id, name, and content (JSONB type).
+
+Backend: API endpoints for POST /api/workflows (to save a workflow JSON) and GET /api/workflows/{id} (to retrieve one) will be implemented.
+
+Frontend: "Save" and "Load" buttons will be added to the UI. The "Save" button will retrieve the current nodes and edges from the Zustand store, package them into the defined Workflow Schema, and POST the resulting JSON to the backend. The "Load" functionality will fetch a workflow JSON from the backend and use the setNodes and setEdges actions in the store to rehydrate the canvas.
+
+Execution Log and Debugging UI
+To provide the essential debugging capability of seeing "if failing, where failing," a comprehensive execution log UI will be built. This involves displaying a history of workflow runs and allowing users to inspect the data at each step.
+
+Backend: An execution_logs table will be added to the database to store the history of each run, including the final status, start/end times, and a full log of the inputs and outputs for each node.
+
+Frontend: An "Executions" tab will be added to the UI. When a workflow is open, this tab will list all past executions for that workflow.
+
+Clicking on a past execution will open a detailed view. This view will render the canvas as it was during that specific run and allow the user to click on each node to inspect the actual input it received and the output it produced. A library like react-json-view can be used to format and display these data objects in a user-friendly way.
+
+Credential Store Implementation
+Storing API keys and other secrets requires a secure, backend-centric approach. Secrets must never be stored in plaintext, checked into source control, or exposed to the frontend. They should be encrypted at rest and stored separately from the data that uses them.
+
+Backend: A credentials table will be created in the database (id, name, type, encrypted_data).
+
+Backend: A standard encryption library (such as Node.js's built-in crypto module) will be used to encrypt credential data before it is saved. The encryption key will be managed securely as an environment variable or through a dedicated secret manager, never in the code or database.
+
+Backend: CRUD API endpoints (/api/credentials) will be created. The GET endpoint will only return metadata (e.g., id, name), never the decrypted secret.
+
+Frontend: A UI will be built for users to add, view metadata for, and delete their credentials.
+
+Integration: When configuring a node that requires credentials (e.g., llmNode), the settings panel will display a dropdown of the user's available credentials. The user will select one, and its id will be stored in the node's data object (e.g., data: { credentialId: 'cred_123' }). During execution, the backend engine will use this ID to fetch and decrypt the credential just-in-time. This ensures that the raw credential is never transmitted to or stored on the client.
+
+Phase 5 is complete.

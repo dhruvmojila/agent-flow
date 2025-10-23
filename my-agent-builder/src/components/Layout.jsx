@@ -3,6 +3,7 @@ import NodePalette from './NodePalette';
 import RightPanel from './RightPanel';
 import Canvas from './Canvas';
 import Toolbar from './Toolbar';
+import ChatInterface from './ChatInterface';
 import '../styles/Layout.css';
 import '../styles/Toolbar.css';
 
@@ -14,6 +15,7 @@ function Layout() {
         <NodePalette />
         <div className="canvas-container">
           <Canvas />
+          <ChatInterface />
         </div>
         <RightPanel />
       </div>
