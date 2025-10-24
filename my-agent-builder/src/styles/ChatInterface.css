@@ -1,101 +1,156 @@
 .chat-interface {
   position: fixed;
-  bottom: 20px;
-  right: 20px;
-  width: 300px;
+  bottom: 24px;
+  right: 24px;
+  width: 360px;
+  max-width: calc(100vw - 48px);
   z-index: 1000;
-  transition: transform 0.3s ease;
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .chat-interface.collapsed {
-  transform: translateY(calc(100% - 40px));
+  transform: translateY(calc(100% - 48px));
 }
 
 .chat-toggle {
   position: absolute;
-  top: -30px;
-  right: 10px;
-  width: 30px;
-  height: 30px;
-  background: #0066cc;
+  top: -40px;
+  right: 0;
+  width: 48px;
+  height: 40px;
+  background: linear-gradient(135deg, #0066cc 0%, #0052a3 100%);
   color: white;
-  border-radius: 4px 4px 0 0;
+  border-radius: 8px 8px 0 0;
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: background-color 0.3s ease;
+  font-size: 18px;
+  border: none;
+  box-shadow: 0 -2px 8px rgba(0, 102, 204, 0.2);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .chat-toggle:hover {
-  background: #0052a3;
+  background: linear-gradient(135deg, #0052a3 0%, #003d7a 100%);
+  box-shadow: 0 -4px 12px rgba(0, 102, 204, 0.3);
+  transform: translateY(-2px);
+}
+
+.chat-toggle:active {
+  transform: translateY(0);
 }
 
 .chat-container {
   background: white;
-  border-radius: 8px;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
-  padding: 16px;
-  transition: all 0.3s ease;
+  border-radius: 12px 0 12px 12px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12), 0 2px 8px rgba(0, 0, 0, 0.08);
+  padding: 20px;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  border: 1px solid rgba(0, 0, 0, 0.08);
 }
 
 .chat-container.has-error {
   border: 1px solid #ff4444;
-  animation: shake 0.5s;
+  box-shadow: 0 8px 32px rgba(255, 68, 68, 0.15),
+    0 2px 8px rgba(255, 68, 68, 0.1);
+  animation: shake 0.5s cubic-bezier(0.36, 0.07, 0.19, 0.97);
 }
 
 .error-message {
-  color: #ff4444;
-  font-size: 12px;
-  margin-top: 8px;
-  margin-bottom: 8px;
-  padding: 8px;
-  background-color: #fff0f0;
-  border-radius: 4px;
+  color: #d32f2f;
+  font-size: 13px;
+  line-height: 1.5;
+  margin: 0 0 16px 0;
+  padding: 12px;
+  background: linear-gradient(135deg, #fff5f5 0%, #ffebee 100%);
+  border-radius: 8px;
+  border-left: 3px solid #ff4444;
   opacity: 1;
-  transition: opacity 0.3s ease;
+  transition: opacity 0.3s ease, transform 0.3s ease;
+  transform: translateY(0);
+  word-wrap: break-word;
+  overflow-wrap: break-word;
 }
 
 .error-message.hidden {
   opacity: 0;
+  transform: translateY(-8px);
 }
 
 .chat-input {
   width: 100%;
-  min-height: 100px;
-  padding: 8px;
-  margin-bottom: 8px;
-  border: 1px solid #ddd;
-  border-radius: 4px;
+  min-height: 120px;
+  max-height: 300px;
+  padding: 12px;
+  margin: 0 0 12px 0;
+  border: 2px solid #e0e0e0;
+  border-radius: 8px;
   resize: vertical;
-  font-family: inherit;
-  transition: border-color 0.3s ease;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  box-sizing: border-box;
+  overflow-y: auto;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+}
+
+.chat-input:focus {
+  outline: none;
+  border-color: #0066cc;
+  box-shadow: 0 0 0 3px rgba(0, 102, 204, 0.1);
+}
+
+.chat-input::placeholder {
+  color: #999;
+  font-size: 13px;
 }
 
 .chat-container.has-error .chat-input {
   border-color: #ff4444;
 }
 
+.chat-container.has-error .chat-input:focus {
+  box-shadow: 0 0 0 3px rgba(255, 68, 68, 0.1);
+}
+
 .generate-button {
   width: 100%;
-  padding: 8px;
-  background-color: #0066cc;
+  padding: 12px 16px;
+  background: linear-gradient(135deg, #0066cc 0%, #0052a3 100%);
   position: relative;
   overflow: hidden;
   color: white;
   border: none;
-  border-radius: 4px;
+  border-radius: 8px;
   cursor: pointer;
-  font-weight: 500;
+  font-weight: 600;
+  font-size: 14px;
+  letter-spacing: 0.3px;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 2px 8px rgba(0, 102, 204, 0.3);
+  box-sizing: border-box;
 }
 
 .generate-button:disabled {
-  background-color: #ccc;
+  background: linear-gradient(135deg, #e0e0e0 0%, #bdbdbd 100%);
   cursor: not-allowed;
+  box-shadow: none;
+  color: #757575;
 }
 
 .generate-button:hover:not(:disabled) {
-  background-color: #0052a3;
+  background: linear-gradient(135deg, #0052a3 0%, #003d7a 100%);
+  box-shadow: 0 4px 16px rgba(0, 102, 204, 0.4);
+  transform: translateY(-1px);
+}
+
+.generate-button:active:not(:disabled) {
+  transform: translateY(0);
+  box-shadow: 0 2px 8px rgba(0, 102, 204, 0.3);
 }
 
 @keyframes shake {
@@ -108,13 +163,13 @@
   50%,
   70%,
   90% {
-    transform: translateX(-5px);
+    transform: translateX(-4px);
   }
   20%,
   40%,
   60%,
   80% {
-    transform: translateX(5px);
+    transform: translateX(4px);
   }
 }
 
@@ -123,9 +178,14 @@
   top: 0;
   left: 0;
   width: 100%;
-  height: 2px;
-  background: linear-gradient(to right, transparent, #ffffff, transparent);
-  animation: loading 1.5s infinite;
+  height: 3px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.8) 50%,
+    transparent 100%
+  );
+  animation: loading 1.5s cubic-bezier(0.4, 0, 0.6, 1) infinite;
   opacity: 0;
   transition: opacity 0.3s ease;
 }
@@ -139,6 +199,43 @@
     transform: translateX(-100%);
   }
   100% {
-    transform: translateX(100%);
+    transform: translateX(200%);
   }
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+  .chat-interface {
+    width: calc(100vw - 32px);
+    right: 16px;
+    bottom: 16px;
+  }
+
+  .chat-container {
+    padding: 16px;
+  }
+
+  .chat-input {
+    min-height: 100px;
+    font-size: 16px; /* Prevents zoom on iOS */
+  }
+}
+
+/* Scrollbar styling for textarea */
+.chat-input::-webkit-scrollbar {
+  width: 8px;
+}
+
+.chat-input::-webkit-scrollbar-track {
+  background: #f1f1f1;
+  border-radius: 4px;
+}
+
+.chat-input::-webkit-scrollbar-thumb {
+  background: #c1c1c1;
+  border-radius: 4px;
+}
+
+.chat-input::-webkit-scrollbar-thumb:hover {
+  background: #a8a8a8;
 }
