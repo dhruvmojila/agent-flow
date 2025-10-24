@@ -61,7 +61,8 @@ async function execute(node, inputs) {
     const completion = await groq.chat.completions.create({
       model,
       messages: [{ role: "user", content: resolvedPrompt }],
-      temperature,
+      temperature:
+        typeof temperature === "number" ? temperature : parseFloat(temperature),
     });
 
     return { response: completion.choices[0].message.content };
