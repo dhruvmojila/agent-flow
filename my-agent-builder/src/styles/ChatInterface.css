@@ -9,7 +9,7 @@
 }
 
 .chat-interface.collapsed {
-  transform: translateY(calc(100% - 48px));
+  transform: translateY(calc(100%));
 }
 
 .chat-toggle {
