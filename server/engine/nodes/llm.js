@@ -9,15 +9,22 @@ function getNestedValue(obj, path) {
 
 // Helper function to replace placeholders like {{input.text}}
 function resolveTemplate(template, inputs) {
-  // This is a simplified version. A more robust solution would handle multiple inputs
-  // and different template formats.
-  const primaryInput = Object.values(inputs)[0] || {}; // Use the first input available
+  // Get the first input value
+  const primaryInput = Object.values(inputs)[0] || {};
+
   return template.replace(/\{\{([^}]+)\}\}/g, (match, key) => {
-    const [inputName, ...rest] = key.trim().split(".");
-    if (inputName === "input" && primaryInput.hasOwnProperty(rest.join("."))) {
-      return getNestedValue({ input: primaryInput }, key.trim());
+    const trimmedKey = key.trim();
+
+    // Handle {{input.property}} format
+    if (trimmedKey.startsWith("input.")) {
+      const propertyPath = trimmedKey.substring(6); // Remove 'input.'
+      const value = getNestedValue(primaryInput, propertyPath);
+      return value !== undefined ? value : match;
     }
-    return getNestedValue(inputs, key.trim()) || match;
+
+    // Handle {{inputName.property}} format (for named inputs)
+    const value = getNestedValue(inputs, trimmedKey);
+    return value !== undefined ? value : match;
   });
 }
 
@@ -51,7 +58,12 @@ async function execute(node, inputs) {
     );
   });
 
-  const resolvedPrompt = resolveTemplate(prompt, inputs);
+  let resolvedPrompt = resolveTemplate(prompt, inputs);
+
+  if (resolvedPrompt === prompt && Object.keys(inputs).length > 0) {
+    const inputContext = JSON.stringify(inputs, null, 2);
+    resolvedPrompt = `${prompt}\n\nInput Data:\n${inputContext}`;
+  }
 
   const groq = new Groq({
     apiKey: apiKey,
