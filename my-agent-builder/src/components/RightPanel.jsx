@@ -6,6 +6,7 @@ import CredentialManager from "./CredentialManager";
 import CredentialSelector from "./CredentialSelector";
 import "../styles/RightPanel.css";
 import "../styles/ExecutionPanel.css";
+import WorkflowList from "./WorkflowList";
 
 const NodeSettings = () => {
   const { selectedNode, updateNodeData } = useStore();
@@ -119,11 +120,18 @@ function RightPanel() {
         >
           Credentials
         </button>
+        <button
+          className={activeTab === "workflows" ? "active" : ""}
+          onClick={() => setActiveTab("workflows")}
+        >
+          Workflows
+        </button>
       </div>
       <div className="panel-content">
         {activeTab === "settings" && <NodeSettings />}
         {activeTab === "executions" && <ExecutionPanel />}
         {activeTab === "credentials" && <CredentialManager />}
+        {activeTab === "workflows" && <WorkflowList />}
       </div>
     </aside>
   );

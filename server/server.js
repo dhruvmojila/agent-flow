@@ -9,9 +9,9 @@ import { v4 as uuidv4 } from "uuid";
 import { topologicalSort } from "./engine/topologicalSort.js";
 import ExecutionContext from "./engine/execution-context.js";
 import db from "./database.js";
-import { encrypt, decrypt } from './crypto.js';
-import nodeRegistry from './nodeRegistry.js';
-import workflowGeneratorRouter from './routes/workflowGenerator.js';
+import { encrypt, decrypt } from "./crypto.js";
+import nodeRegistry from "./nodeRegistry.js";
+import workflowGeneratorRouter from "./routes/workflowGenerator.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -21,7 +21,7 @@ const port = 3001;
 
 app.use(express.json());
 app.use(cors());
-app.use('/api', workflowGeneratorRouter);
+app.use("/api", workflowGeneratorRouter);
 
 const server = http.createServer(app);
 const wss = new WebSocketServer({ server });
@@ -225,6 +225,19 @@ app.get("/api/executions/:executionId", (req, res) => {
   );
 });
 
+app.delete("/api/workflows/:id", (req, res) => {
+  db.run("DELETE FROM workflows WHERE id = ?", [req.params.id], function (err) {
+    if (err) {
+      console.error("Error deleting workflow:", err);
+      return res.status(500).json({ error: "Failed to delete workflow" });
+    }
+    if (this.changes === 0) {
+      return res.status(404).json({ error: "Workflow not found" });
+    }
+    res.json({ message: "Workflow deleted successfully" });
+  });
+});
+
 // Credentials API
 app.get("/api/credentials", (req, res) => {
   db.all("SELECT id, name, type FROM credentials", [], (err, rows) => {
@@ -236,7 +249,9 @@ app.get("/api/credentials", (req, res) => {
 app.post("/api/credentials", (req, res) => {
   const { name, type, data } = req.body;
   if (!name || !type || !data) {
-    return res.status(400).json({ error: "Missing required fields: name, type, data" });
+    return res
+      .status(400)
+      .json({ error: "Missing required fields: name, type, data" });
   }
   const newId = uuidv4();
   const encryptedData = encrypt(data);
