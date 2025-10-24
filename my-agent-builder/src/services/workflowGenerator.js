@@ -22,6 +22,7 @@ ${nodesDescription}
 
 When connecting nodes:
 - Each node must have a unique ID (e.g., "node_1", "node_2")
+- Give each node appropriate labels as well based on its funtion and task.
 - The "source" in the edge object must be the ID of the source node
 - The "target" must be the ID of the target node
 - Workflows must start with a triggerNode
