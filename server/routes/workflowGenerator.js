@@ -23,6 +23,8 @@ router.post("/generate-workflow", async (req, res) => {
       response_format: { type: "json_object" },
     });
     // Parse the response to ensure it's valid JSON
+    console.log(completion.choices[0].message.content);
+
     try {
       const workflowJson = JSON.parse(completion.choices[0].message.content);
 
