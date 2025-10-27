@@ -40,6 +40,34 @@ Expected output format:
       "data": { "label": "Start" }
     },
     ...
+    {
+      "id": "node_4",
+      "type": "llm",
+      "position": {
+        "x": 700,
+        "y": 100
+      },
+      "data": {
+        "label": "Generate Introduction",
+        "model": "llama-3.1-8b-instant",
+        "credentialId": "credential_select",
+        "prompt": ".... {{input}}....."
+      }
+    }
+    ...
+    {
+      "id": "node_3",
+      "type": "apiRequest",
+      "position": {
+        "x": 375,
+        "y": 375
+      },
+      "data": {
+        "label": "Get Owner Data",
+        "url": "https://jsonplaceholder.typicode.com/users/1"
+      }
+    }
+      ...
   ],
   "edges": [
     {
